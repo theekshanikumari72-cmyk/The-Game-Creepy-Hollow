@@ -1,46 +1,109 @@
 using UnityEngine;
-using TMPro;
-using UnityEngine.SceneManagement;
+using TMPro; // For TextMeshPro UI
+using UnityEngine.SceneManagement; // For scene reload
+using System.Collections;
+
+
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    [Header("Player Stats")]
+    [Header("Player Settings")]
+    public PlayerController player;
     public int playerLives = 3;
-    public int pumpkinsCollected = 0;
 
-    [Header("UI Elements")]
-    public TextMeshProUGUI livesText;
-    public TextMeshProUGUI pumpkinsText;
-    public GameObject gameOverText;     // Assign a TextMeshProUGUI object (Game Over message)
-    public GameObject restartButton;    // Assign a Button object (Restart button)
+    [Header("Pumpkins")]
+    public PumpkinSpawnManager pumpkinSpawner; // Reference your spawn manager
+    private int totalPumpkins;
+    private int collectedPumpkins = 0;
 
-    private void Awake()
+    [Header("UI")]
+    public GameObject gameOverPanel;
+    public GameObject levelCompletePanel;
+    public TMP_Text livesText;    // TextMeshPro text for lives
+    public TMP_Text pumpkinText;  // TextMeshPro text for pumpkin count
+
+    private bool gameStarted = false;
+
+    [Header("Menu")]
+    public MenuController menuController; // Direct reference to avoid FindObjectOfType
+
+    [HideInInspector]
+    public static bool skipStartMenu = false;
+
+
+
+
+
+
+    void Awake()
     {
         if (instance == null)
-        {
             instance = this;
-        }
         else
-        {
             Destroy(gameObject);
-        }
     }
 
-    private void Start()
+    void Start()
     {
-        UpdateUI();
+        // Get total pumpkins from the spawner
+        if (pumpkinSpawner != null)
+            totalPumpkins = pumpkinSpawner.pumpkinCount;
 
-        // Hide Game Over UI at start
-        if (gameOverText != null) gameOverText.SetActive(false);
-        if (restartButton != null) restartButton.SetActive(false);
+        UpdateLivesUI();
+        UpdatePumpkinUI();
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
+
+        if (levelCompletePanel != null)
+            levelCompletePanel.SetActive(false);
+
+        // Disable player movement until game starts
+        if (player != null)
+            player.enabled = false;
+
+        // Skip start panels if restarting
+        if (skipStartMenu)
+        {
+            skipStartMenu = false; // reset flag
+
+            if (player != null)
+                player.enabled = true;
+
+            collectedPumpkins = 0;
+            playerLives = 3;
+            UpdateLivesUI();
+            UpdatePumpkinUI();
+
+            // Hide panels using direct reference
+            if (menuController != null)
+                menuController.HidePanels();
+        }
+        
     }
 
+
+    // Called from Start button in UI
+    public void StartGame()
+    {
+        gameStarted = true;
+        collectedPumpkins = 0;
+        UpdatePumpkinUI();
+
+        playerLives = 3;
+        UpdateLivesUI();
+
+        if (player != null)
+            player.enabled = true; // Enable player movement
+    }
+
+    // Called from PlayerController when hit by ghost
     public void PlayerTookHit()
     {
         playerLives--;
-        UpdateUI();
+        UpdateLivesUI();
 
         if (playerLives <= 0)
         {
@@ -48,35 +111,62 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Called from DetectCollisions when player collects a pumpkin
     public void PumpkinCollected()
     {
-        pumpkinsCollected++;
-        UpdateUI();
+        collectedPumpkins++;
+        UpdatePumpkinUI();
+
+        if (collectedPumpkins >= totalPumpkins)
+        {
+            LevelComplete();
+        }
     }
 
-    void UpdateUI()
+    void UpdateLivesUI()
     {
         if (livesText != null)
-            livesText.text = "Lives: " + playerLives;
+            livesText.text = $"Lives: {playerLives}";
+    }
 
-        if (pumpkinsText != null)
-            pumpkinsText.text = "Pumpkins: " + pumpkinsCollected;
+    void UpdatePumpkinUI()
+    {
+        if (pumpkinText != null)
+            pumpkinText.text = $"Pumpkins: {collectedPumpkins}/{totalPumpkins}";
     }
 
     void GameOver()
     {
-        // Show Game Over UI
-        if (gameOverText != null) gameOverText.SetActive(true);
-        if (restartButton != null) restartButton.SetActive(true);
+        if (player != null)
+            player.enabled = false;
 
-        // Optional: Freeze gameplay
-        // Time.timeScale = 0f;
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        Debug.Log("Game Over! You lost all lives.");
     }
 
-    // ✅ IMPORTANT: PUBLIC + VOID + NO PARAMETERS
-    public void RestartGame()
+
+
+    void LevelComplete()
     {
-        // Time.timeScale = 1f; // If you froze time
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (player != null)
+            player.enabled = false;
+
+        if (levelCompletePanel != null)
+            levelCompletePanel.SetActive(true);
+
+        Debug.Log("Congratulations! All pumpkins collected.");
     }
+
+    // Restart the current level
+    public void RestartGame()
+{
+    skipStartMenu = true; // <-- Set flag before reloading
+    Scene currentScene = SceneManager.GetActiveScene();
+    SceneManager.LoadScene(currentScene.name);
+}
+    
+    
+
 }

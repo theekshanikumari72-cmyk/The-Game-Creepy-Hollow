@@ -8,9 +8,14 @@ public class PlayerController : MonoBehaviour
     private bool isDead = false;
     private Animator anim;
 
+    public ParticleSystem explosionParticle;
+    public ParticleSystem collectParticle;    // Pumpkin collect particle
+
     void Start()
     {
         anim = GetComponent<Animator>();
+        // Disable movement at start
+        enabled = false;
     }
 
     void Update()
@@ -49,9 +54,42 @@ public class PlayerController : MonoBehaviour
         if (anim != null)
         {
             anim.SetTrigger("Death"); // Play death animation
+
         }
 
-        // ✅ DO NOT restart directly here.
-        // GameManager will show Game Over UI and Restart button.
+        // ✅ Play particle effect safely
+        if (explosionParticle != null)
+        {
+            // Detach from player so it isn't disabled by the Animator or player destruction
+            explosionParticle.transform.SetParent(null);
+            explosionParticle.gameObject.SetActive(true);
+            explosionParticle.Play();
+        }
     }
+    
+
+    // Collect pumpkin
+    void CollectPumpkin(GameObject pumpkin)
+    {
+        if (isDead) return;
+
+        if (collectParticle != null)
+        {
+            ParticleSystem particle = Instantiate(collectParticle, pumpkin.transform.position, Quaternion.identity);
+            particle.Play();
+            Destroy(particle.gameObject, particle.main.duration);
+        }
+
+        GameManager.instance.PumpkinCollected();
+        Destroy(pumpkin);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Pumpkin"))
+        {
+            CollectPumpkin(other.gameObject);
+        }
+    }
+
 }
