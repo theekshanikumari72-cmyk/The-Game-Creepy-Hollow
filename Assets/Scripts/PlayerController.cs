@@ -8,14 +8,30 @@ public class PlayerController : MonoBehaviour
     private bool isDead = false;
     private Animator anim;
 
+    private AudioSource playerAudio;
+
     public ParticleSystem explosionParticle;
     public ParticleSystem collectParticle;    // Pumpkin collect particle
+
+    public AudioClip collectPumpkins;
+    public AudioClip collideGhost;
+
+
+
+
 
     void Start()
     {
         anim = GetComponent<Animator>();
         // Disable movement at start
         enabled = false;
+
+        // ✅ Get AudioSource (assumes it exists on Player)
+        playerAudio = GetComponent<AudioSource>();
+        if (playerAudio == null)
+        {
+            Debug.LogError("Player AudioSource missing! Please add an AudioSource component to Player.");
+        }
     }
 
     void Update()
@@ -32,6 +48,14 @@ public class PlayerController : MonoBehaviour
     public void TakeHit()   // Call this when ghost hits player
     {
         if (isDead) return;
+
+        // ✅ Play ghost collision sound
+        if (collideGhost != null && playerAudio != null)
+        {
+            playerAudio.PlayOneShot(collideGhost, 1.0f);
+            Debug.Log("Ghost collision sound played!");
+        }
+
 
         // Notify GameManager
         GameManager.instance.PlayerTookHit();
@@ -78,7 +102,16 @@ public class PlayerController : MonoBehaviour
             ParticleSystem particle = Instantiate(collectParticle, pumpkin.transform.position, Quaternion.identity);
             particle.Play();
             Destroy(particle.gameObject, particle.main.duration);
+
         }
+        
+        // ✅ Play pumpkin collect sound
+        if (collectPumpkins != null && playerAudio != null)
+        {
+            playerAudio.PlayOneShot(collectPumpkins, 1.0f);
+            Debug.Log("Pumpkin collect sound played!");
+        }
+        
 
         GameManager.instance.PumpkinCollected();
         Destroy(pumpkin);

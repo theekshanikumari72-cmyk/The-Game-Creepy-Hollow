@@ -4,4 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Halloween Pack-Cemetery Snap/Scenes/Cemetery Scene.unity
+    guid: 7417d8220501ca24597985def6130a54
+  m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
