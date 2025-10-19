@@ -19,8 +19,8 @@ public class GameManager : MonoBehaviour
     private int collectedPumpkins = 0;
 
     [Header("UI")]
-    public GameObject gameOverPanel;
-    public GameObject levelCompletePanel;
+    public GameObject gameOverPanel; // TextMeshPro text for Game over
+    public GameObject levelCompletePanel; // TextMeshPro text for level completed
     public TMP_Text livesText;    // TextMeshPro text for lives
     public TMP_Text pumpkinText;  // TextMeshPro text for pumpkin count
 
@@ -30,7 +30,7 @@ public class GameManager : MonoBehaviour
     public MenuController menuController; // Direct reference to avoid FindObjectOfType
 
     [HideInInspector]
-    public static bool skipStartMenu = false;
+    public static bool skipStartMenu = false; // After restart the game skip the start panels
 
 
 
@@ -67,18 +67,18 @@ public class GameManager : MonoBehaviour
         // Skip start panels if restarting
         if (skipStartMenu)
         {
-            skipStartMenu = false; // reset flag
+            skipStartMenu = false; // The start menu is skipped.
 
-            if (player != null)
+            if (player != null)   // The player is re-enabled.
                 player.enabled = true;
 
-            collectedPumpkins = 0;
+            collectedPumpkins = 0; //Lives and pumpkin counters reset.
             playerLives = 3;
             UpdateLivesUI();
             UpdatePumpkinUI();
 
             // Hide panels using direct reference
-            if (menuController != null)
+            if (menuController != null) //UI menus are hidden.
                 menuController.HidePanels();
         }
         
@@ -88,11 +88,11 @@ public class GameManager : MonoBehaviour
     // Called from Start button in UI
     public void StartGame()
     {
-        gameStarted = true;
+        gameStarted = true; //Resets pumpkins.
         collectedPumpkins = 0;
         UpdatePumpkinUI();
 
-        playerLives = 3;
+        playerLives = 3; //Reset Lives
         UpdateLivesUI();
 
         if (player != null)
@@ -105,7 +105,7 @@ public class GameManager : MonoBehaviour
         playerLives--;
         UpdateLivesUI();
 
-        if (playerLives <= 0)
+        if (playerLives <= 0) //If lives reach 0 → calls game over
         {
             GameOver();
         }
@@ -114,8 +114,8 @@ public class GameManager : MonoBehaviour
     // Called from DetectCollisions when player collects a pumpkin
     public void PumpkinCollected()
     {
-        collectedPumpkins++;
-        UpdatePumpkinUI();
+        collectedPumpkins++; //Increases collected count.
+        UpdatePumpkinUI(); //Updates the UI.
 
         if (collectedPumpkins >= totalPumpkins)
         {
@@ -123,6 +123,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
+
+     //update the on-screen text using TextMeshPro.
     void UpdateLivesUI()
     {
         if (livesText != null)
@@ -137,10 +139,10 @@ public class GameManager : MonoBehaviour
 
     void GameOver()
     {
-        if (player != null)
+        if (player != null)                //Disables player control.
             player.enabled = false;
 
-        if (gameOverPanel != null)
+        if (gameOverPanel != null)          //Displays the “Game Over” screen.
             gameOverPanel.SetActive(true);
 
         Debug.Log("Game Over! You lost all lives.");
