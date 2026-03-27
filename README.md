@@ -25,6 +25,7 @@ In a fog-covered cemetery, souls are trapped inside mystical pumpkins. Ghosts pa
 The game includes a simple and intuitive UI:
 - **Main Menu**: Displays the story and gameplay instructions before starting.  
 - **In-Game UI**: Shows lives remaining and progress.  
+
 - **Game Over Screen**: Appears when the player loses all lives.  
 - **Victory Screen**: Appears when the player collects all pumpkins.
 
@@ -36,3 +37,7 @@ The game includes a simple and intuitive UI:
 - Background music to set a haunting mood  
 - Full UI for gameplay, story, and game results  
 
+
+
+<img width="965" height="607" alt="Screenshot 2025-10-19 at 02 07 43" src="https://github.com/user-attachments/assets/679ee445-155f-4c4f-a334-8a207393579e" />
+<img width="965" height="596" alt="Screenshot 2025-10-19 at 02 08 26" src="https://github.com/user-attachments/assets/92898d7f-7bfa-480e-9ab4-48afcf969c67" />
